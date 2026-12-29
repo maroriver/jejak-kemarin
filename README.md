@@ -2,7 +2,7 @@
 
 Game kunang-kunang yang bisa dimainkan offline. Setiap gerakanmu akan kembali sebagai bayangan yang harus kamu hindari.
 
-**[Mainkan sekarang](https://NAMA-AKUN.github.io/jejak-kemarin/)** di Android, iPhone, atau laptop. Tidak perlu akun.
+**[Mainkan sekarang](https://maroriver.github.io/jejak-kemarin/)** di Android, iPhone, atau laptop. Tidak perlu akun.
 
 ![Kunang-kunang hijau terbang meninggalkan jejak bayangan jingga, ungu, dan biru](pratinjau.jpg)
 
