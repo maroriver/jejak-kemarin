@@ -292,7 +292,7 @@ function mulaiRonde(){
 }
 let sisaPesan = 0;
 function pesan(t, lama){ $("pesan").textContent = t; $("pesan").classList.add("ada"); sisaPesan = lama; }
-function tulis(x,y,t,w){ tulisan.push({x:jepit(x,40,LEBAR-40),y,t,w,u:0}); }
+function tulis(x,y,t,w){ tulisan.push({x:jepit(x,66,LEBAR-66),y,t,w,u:0}); }
 function pecah(x,y,w,n,kuat){
   for(let i=0;i<n;i++){ const a=acak(0,6.28), v=acak(.2,1)*kuat;
     butir.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,u:0,l:acak(.35,.8),w}); }

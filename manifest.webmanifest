@@ -32,16 +32,16 @@
   ],
   "screenshots": [
     {
-      "src": "layar-1.png",
+      "src": "layar-1.jpg",
       "sizes": "720x1480",
-      "type": "image/png",
+      "type": "image/jpeg",
       "form_factor": "narrow",
       "label": "Ronde 7"
     },
     {
-      "src": "layar-2.png",
+      "src": "layar-2.jpg",
       "sizes": "720x1480",
-      "type": "image/png",
+      "type": "image/jpeg",
       "form_factor": "narrow",
       "label": "Menu"
     }

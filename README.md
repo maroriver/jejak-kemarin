@@ -1,31 +1,70 @@
 # Jejak Kemarin
 
-Game kunang-kunang sederhana yang bisa dimainkan offline. Setiap gerakanmu akan kembali sebagai bayangan.
+Game kunang-kunang yang bisa dimainkan offline. Setiap gerakanmu akan kembali sebagai bayangan yang harus kamu hindari.
 
-Dikembangkan oleh **Jarot Budiasto**.
+**[Mainkan sekarang](https://NAMA-AKUN.github.io/jejak-kemarin/)** di Android, iPhone, atau laptop. Tidak perlu akun.
 
-## Memasang di GitHub Pages
+![Kunang-kunang hijau terbang meninggalkan jejak bayangan jingga, ungu, dan biru](pratinjau.jpg)
 
-1. Buat repositori baru bernama `jejak-kemarin` dan pilih **Public**.
-2. Pilih **uploading an existing file**, lalu seret semua berkas di folder ini (berkasnya, bukan foldernya). Tekan **Commit changes**.
-3. Buka **Settings > Pages**. Pada **Branch**, pilih `main` dan `/ (root)`, lalu tekan **Save**.
-4. Tunggu beberapa menit. Game tersedia di `https://NAMA-AKUN.github.io/jejak-kemarin/`.
+## Cara bermain
 
-## Gambar pratinjau di WhatsApp
+1. Geser jari di mana saja untuk terbang.
+2. Ambil lima cahaya untuk menyelesaikan ronde.
+3. Di ronde berikutnya, semua gerakanmu tadi diulang oleh sebuah bayangan. Jangan sampai tersentuh.
+4. Jangan terlalu lama diam. Lingkaran di sekelilingmu adalah sisa cahaya, dan permainan selesai jika habis.
 
-Di `index.html`, ganti `NAMA-AKUN` pada baris `og:image` dengan nama akun GitHub Anda. Jika nama repositorinya bukan `jejak-kemarin`, sesuaikan juga bagian itu. Tanpa langkah ini game tetap berjalan, hanya gambar pratinjaunya yang tidak muncul.
+Titik-titik di depan bayangan menunjukkan arah terbangnya.
 
-## Memperbarui game
+| Tindakan | Layar sentuh | Papan ketik |
+|---|---|---|
+| Terbang | Geser jari | Tombol panah atau WASD |
+| Waktu Lambat | Ketuk sekali | Spasi |
+| Jeda | Tombol jeda | P atau Esc |
 
-Unggah `index.html` yang baru ke repositori yang sama. Pemain mendapat versi baru setelah game dibuka dalam keadaan daring, lalu dibuka sekali lagi.
+## Fitur
 
-## Isi
+- **Waktu Lambat:** tiga kali "Nyaris!" mengisi kemampuan untuk memperlambat semua bayangan.
+- **Cahaya biru:** muncul sebentar mulai ronde 4 dan melepaskan bayangan tertua.
+- **Rantai:** ambil cahaya berturut-turut dengan cepat untuk melipatgandakan poin hingga ×5.
+- **Tantangan hari ini:** susunan cahaya yang sama untuk semua pemain pada tanggal yang sama.
+- **Gambar jejak:** bagikan semua jejakmu sebagai poster berisi skor.
+- **Warna kunang-kunang:** tiga warna tambahan terbuka di ronde 5, 8, dan 12.
+
+<p>
+  <img src="layar-1.jpg" width="240" alt="Permainan di ronde 7 dengan beberapa bayangan dan cahaya biru">
+  <img src="layar-2.jpg" width="240" alt="Menu utama Jejak Kemarin">
+</p>
+
+## Memasang di HP
+
+Buka tautan game sekali saat ada internet. Setelah itu game bisa dimainkan offline.
+
+- **Android:** ketuk **Pasang di HP** di menu game.
+- **iPhone:** di Safari, ketuk **Bagikan**, lalu **Tambah ke Layar Utama**.
+
+Skor dan warna yang terbuka hanya disimpan di perangkat pemain. Game ini tidak mengumpulkan data.
+
+## Untuk pengembang
+
+Game dibuat dengan HTML, CSS, dan JavaScript tanpa pustaka tambahan dan tanpa proses build. Untuk mencobanya di komputer, jalankan perintah ini di folder repositori:
+
+```
+python3 -m http.server 8000
+```
+
+Lalu buka `http://localhost:8000`.
 
 | Berkas | Fungsi |
 |---|---|
-| `index.html` | Seluruh game. Kesulitan diatur di bagian `ATUR`. |
-| `sw.js` | Menyimpan game di HP agar bisa dimainkan offline |
+| `index.html` | Seluruh game. Tingkat kesulitan diatur di bagian `ATUR`. |
+| `sw.js` | Menyimpan game agar bisa dimainkan offline |
 | `manifest.webmanifest` | Nama, ikon, dan warna saat dipasang |
-| `ikon-*.png` | Ikon aplikasi |
-| `layar-*.png` | Tangkapan layar pada jendela pemasangan |
-| `pratinjau.jpg` | Gambar pratinjau tautan |
+| `ikon-*.png`, `layar-*.jpg`, `pratinjau.jpg` | Ikon, tangkapan layar, dan gambar pratinjau tautan |
+
+**Menerbitkan:** buka **Settings > Pages**, pilih cabang `main` dan folder `/ (root)`, lalu simpan. Sesuaikan alamat pada baris `og:image` di `index.html` agar gambar pratinjau tautan muncul.
+
+**Memperbarui:** unggah `index.html` yang baru. Pemain mendapat versi baru setelah membuka game dua kali saat ada internet.
+
+## Pengembang
+
+Dikembangkan oleh **Jarot Budiasto**.
