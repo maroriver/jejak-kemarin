@@ -21,6 +21,8 @@ Titik-titik di depan bayangan menunjukkan arah terbangnya.
 | Waktu Lambat | Ketuk sekali | Spasi |
 | Jeda | Tombol jeda | P atau Esc |
 
+Saat pertama bermain, ada latihan singkat tiga langkah yang bisa dilewati. Latihan ini bisa diulang lewat **Cara main** di menu.
+
 ## Arena
 
 | Arena | Ciri khas |
@@ -39,6 +41,7 @@ Dua arena terakhir terinspirasi dari alam Taman Nasional Wasur di Merauke, Papua
 - **Rantai:** ambil cahaya berturut-turut dengan cepat untuk melipatgandakan poin hingga ×5.
 - **Tantangan hari ini:** susunan cahaya yang sama untuk semua pemain pada tanggal yang sama, dengan arena yang berganti setiap hari.
 - **Gambar jejak:** bagikan semua jejakmu sebagai poster berisi skor.
+- **Misi:** 12 misi yang membuka tiga ekor kunang-kunang: Pita, Percik, dan Cenderawasih.
 - **Warna kunang-kunang:** tiga warna tambahan terbuka di ronde 5, 8, dan 12.
 
 <p>
@@ -51,10 +54,10 @@ Dua arena terakhir terinspirasi dari alam Taman Nasional Wasur di Merauke, Papua
 
 Buka tautan game sekali saat ada internet. Setelah itu game bisa dimainkan offline.
 
-- **Android:** ketuk **Pasang di HP** di menu game.
+- **Android:** ketuk **Pasang** di menu game.
 - **iPhone:** di Safari, ketuk **Bagikan**, lalu **Tambah ke Layar Utama**.
 
-Skor dan warna yang terbuka hanya disimpan di perangkat pemain. Game ini tidak mengumpulkan data. Tautan tantangan berisi nama panggilan, skor, dan jejak gerakan, dan hanya dikirim jika pemain membagikannya.
+Skor, misi, dan warna yang terbuka hanya disimpan di perangkat pemain. Game ini tidak mengumpulkan data. Tautan tantangan berisi nama panggilan, skor, dan jejak gerakan, dan hanya dikirim jika pemain membagikannya.
 
 ## Untuk pengembang
 

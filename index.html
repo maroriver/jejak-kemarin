@@ -63,6 +63,25 @@
   .garis{display:block;width:100%;min-height:52px;margin-top:10px;border-radius:26px;border:1.5px solid var(--redup);font-size:17px;font-weight:600}
   .garis:active{background:rgba(169,196,180,.18)}
   .baris{display:flex;gap:8px}.baris>*{flex:1}
+  #lewati{pointer-events:auto;min-height:48px;padding:0 10px;font-size:15px;color:var(--kertas);text-decoration:underline;text-underline-offset:4px}
+  #kabar{position:fixed;left:16px;right:16px;margin:0 auto;width:fit-content;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateY(24px);padding:10px 18px;
+    border-radius:22px;background:rgba(var(--tirai),.92);border:1.5px solid var(--nyala);font-size:15px;line-height:1.35;text-align:center;text-wrap:balance;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+  #kabar.ada{opacity:1;transform:none}
+  #skor:empty{display:none}
+  #pesan.latihan{top:calc(env(safe-area-inset-top) + 66px);font-size:19px;line-height:1.35;text-wrap:balance}
+  .pojok{position:absolute;top:calc(env(safe-area-inset-top) + 6px);right:6px;width:48px;height:48px;display:grid;place-items:center}
+  .pojok svg{width:24px;height:24px;fill:none;stroke:var(--redup);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .pojok[aria-pressed=true] .mati,.pojok[aria-pressed=false] .nyala{display:none}
+  .baris .kedua{padding:0;white-space:nowrap}
+  .padat{background:rgba(var(--tirai),.95)}
+  #misi .isi{margin:auto}
+  #daftarMisi{list-style:none;padding:0;margin-top:14px}
+  #daftarMisi li{display:flex;align-items:center;gap:12px;padding:8px 0;font-size:15px;line-height:1.35;color:var(--redup);border-top:1px solid rgba(169,196,180,.16)}
+  #daftarMisi li::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--redup)}
+  #daftarMisi li.sudah{color:var(--kertas)}
+  #daftarMisi li.sudah::before{border-color:var(--nyala);background:var(--nyala) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4.5 9.5l3 3 6-7' fill='none' stroke='%232a2205' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px}
+  .arena [disabled]{cursor:default}.arena [disabled] canvas{opacity:.35}
+  .isi .capai{color:var(--nyala)}
   .arena{display:flex;gap:10px;margin-top:16px}
   .arena button{flex:1;font-size:14px;color:var(--redup);border-radius:12px;padding-bottom:2px}
   .arena canvas{position:static;height:56px;border-radius:12px;margin-bottom:5px;border:2px solid rgba(169,196,180,.3);touch-action:auto}
@@ -93,11 +112,15 @@
 <div id="hud" hidden>
   <div id="skor">0</div>
   <div id="ronde">Ronde 1</div>
+  <button id="lewati" hidden>Lewati</button>
   <button id="jeda" aria-label="Jeda"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
 </div>
 <div id="pesan" role="status"></div>
+<div id="kabar" role="status"></div>
 
-<div class="layar" id="menu"><div class="isi">
+<div class="layar" id="menu">
+<button class="pojok" id="ikonSuara" aria-label="Suara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500z"/><path class="nyala" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="mati" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+<div class="isi">
   <h1>Jejak Kemarin</h1>
   <p>Geser jari, ambil <b>lima cahaya</b>, lalu gerakanmu <b>terulang sebagai bayangan</b>. Jangan sampai tersentuh.</p>
   <div class="arena" id="arena" role="group" aria-label="Arena"></div>
@@ -105,7 +128,7 @@
   <div class="warna" id="warna" role="group" aria-label="Warna kunang-kunang"></div>
   <button class="utama" id="mulai">Mulai</button>
   <button class="garis" id="harian">Tantangan hari ini</button>
-  <div class="baris"><button class="kedua" data-suara></button><button class="kedua" id="pasang" hidden>Pasang di HP</button></div>
+  <div class="baris"><button class="kedua" id="bukaMisi">Misi</button><button class="kedua" id="caraMain">Cara main</button><button class="kedua" id="pasang" hidden>Pasang</button></div>
   <p class="oleh" id="caraPasang" role="status" hidden>Ketuk tombol Bagikan di Safari, lalu pilih <b>Tambah ke Layar Utama</b>.</p>
   <p class="oleh" data-oleh></p>
 </div></div>
@@ -120,6 +143,7 @@
 <div class="layar" id="akhir" hidden><div class="isi">
   <h2 id="sebab"></h2>
   <p id="catatan"></p>
+  <p class="capai" id="misiAkhir" hidden></p>
   <div class="angka">
     <div><strong id="aSkor">0</strong>Skor</div>
     <div><strong id="aRonde">1</strong>Ronde</div>
@@ -139,6 +163,14 @@
   <button class="utama" id="kirimTautan">Kirim tautan</button>
   <button class="kedua" type="button" id="batalKirim">Kembali</button>
 </form></div>
+
+<div class="layar padat" id="misi" hidden><div class="isi">
+  <h2 id="mJudul"></h2>
+  <p id="mKet"></p>
+  <div class="arena" id="ekor" role="group" aria-label="Ekor kunang-kunang"></div>
+  <ul id="daftarMisi"></ul>
+  <button class="utama" id="tutupMisi">Kembali</button>
+</div></div>
 
 <div class="layar" id="undangan" hidden><div class="isi">
   <h2 id="uJudul"></h2>
@@ -206,6 +238,86 @@ const kulit = () => pilihan < 3 ? WARNA[pilihan] : WARNA[Math.floor(waktu*2.5)%3
 function tanggal(){ const d = new Date(); return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(); }
 function daduBerbiji(a){ // acak yang selalu sama untuk biji yang sama
   return () => { a = a+0x6D2B79F5|0; let t = Math.imul(a^a>>>15,1|a); t = t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
+}
+
+/* ===== Misi: selesaikan 4, 8, dan 12 misi untuk membuka ekor baru ===== */
+const MISI = [
+  {id:"lambat",  t:"Pakai Waktu Lambat",                 cek:() => st.lambat > 0},
+  {id:"rantai3", t:"Raih Rantai ×3",                     cek:() => rantai >= 3},
+  {id:"ronde4",  t:"Capai ronde 4",                      cek:() => ronde >= 4},
+  {id:"nyaris5", t:"5 kali Nyaris dalam satu permainan", cek:() => st.nyaris >= 5},
+  {id:"biru",    t:"Lepaskan bayangan dengan cahaya biru", cek:() => st.lepas > 0},
+  {id:"savana5", t:"Capai ronde 5 di Savana Musamus",    cek:() => arena === 1 && ronde >= 5},
+  {id:"rawa5",   t:"Capai ronde 5 di Rawa Biru",         cek:() => arena === 2 && ronde >= 5},
+  {id:"harian4", t:"Capai ronde 4 di Tantangan hari ini", cek:() => modeHarian && ronde >= 4},
+  {id:"rantai5", t:"Raih Rantai ×5",                     cek:() => rantai >= 5},
+  {id:"teman",   t:"Kalahkan satu tantangan teman",      cek:() => modeTantang && skor > tantangan.skor},
+  {id:"tanpa6",  t:"Capai ronde 6 tanpa Waktu Lambat",   cek:() => ronde >= 6 && !st.lambat},
+  {id:"skor5000",t:"Raih skor 5.000",                    cek:() => skor >= 5000}
+];
+const EKOR = [{n:"Tanpa",m:0},{n:"Pita",m:4},{n:"Percik",m:8},{n:"Cenderawasih",m:12}];
+const misi = new Set((ambil("misi")||"").split(",").filter(id => MISI.some(m => m.id === id)));
+if(rondeMaks >= 4) misi.add("ronde4"); // pemain lama
+let ekorPilih = +(ambil("ekor")||0) || 0; if(!EKOR[ekorPilih] || EKOR[ekorPilih].m > misi.size) ekorPilih = 0;
+let st = {lambat:0,nyaris:0,lepas:0}, misiBaru = [], ekorBaru = "";
+function cekMisi(){
+  if(latih) return;
+  for(const m of MISI) if(!misi.has(m.id) && m.cek()){
+    misi.add(m.id); misiBaru.push(m.t); simpan("misi",[...misi].join(",")); kabar("Misi selesai: "+m.t);
+    const e = EKOR.findIndex(e => e.m === misi.size);
+    if(e > 0){ ekorPilih = e; simpan("ekor",e); ekorBaru = EKOR[e].n; kabar("Ekor "+EKOR[e].n+" terbuka!"); }
+    [659.25,880,1174.66].forEach((f,i) => nada(f,.45,.08,"sine",.09*i));
+  }
+}
+const antreKabar = []; let jedaKabar = 0;
+function kabar(t){ antreKabar.push(t); if(!jedaKabar) kabarBerikut(); }
+function kabarBerikut(){
+  const t = antreKabar.shift(); $("kabar").classList.toggle("ada",!!t); jedaKabar = 0;
+  if(t){ $("kabar").textContent = t; jedaKabar = setTimeout(kabarBerikut,2300); }
+}
+function hapusKabar(){ antreKabar.length = 0; clearTimeout(jedaKabar); jedaKabar = 0; $("kabar").classList.remove("ada"); }
+
+/* ===== Latihan: tiga langkah singkat, tidak bisa kalah ===== */
+const LATIHAN = [null,
+  {t:"Geser jari di mana saja untuk terbang. Ambil dua cahaya ini.", c:[[60,250],[245,170]]},
+  {t:"Itu gerakanmu barusan. Ambil semua cahaya tanpa menyentuhnya.", c:[[62,300],[240,400],[150,190]]},
+  {t:"Tiga titik di bawahmu penuh. Ketuk layar sekali untuk memakai Waktu Lambat.", c:[[245,250],[70,420]], t2:"Bayangan melambat! Ambil dua cahaya ini."}
+];
+let latih = 0, latihTunggu = false, latihTeks = "", latihKeMenu = false;
+let sudahLatih = ambil("latihan") === "1" || rondeMaks > 0 || rekorArena.some(x => x);
+function mulaiLatihan(keMenuSetelahnya){
+  latihKeMenu = keMenuSetelahnya; latih = 1; bayangan = []; arsip = []; butir = []; tulisan = []; skor = 0; penangkap = null; guncang = 0;
+  tampil(null); if(document.activeElement) document.activeElement.blur();
+  gantiArena(0); cahaya = []; $("hud").hidden = false; $("lewati").hidden = false; ukur();
+  aku.x = aku.px = 180; aku.y = aku.py = TINGGI*.6; siapkanLatih("");
+}
+function siapkanLatih(awalan){
+  const L = LATIHAN[latih]; ronde = latih; keadaan = "siap"; hitung = .7;
+  langkah = detak = 0; lambat = 0; energi = ATUR.energi; diambil = 0; rantai = 0; sejak = 9; pelepas = null; sibak = []; kitar = null;
+  latihAwal = {x:aku.x, y:aku.y}; latihTunggu = latih === 3; nyaris = latihTunggu ? ATUR.nyarisUntukLambat : 0;
+  tuju.x = aku.x; tuju.y = aku.y; aku.px = aku.x; aku.py = aku.y; rekam = [aku.x,aku.y];
+  cahaya = latihTunggu ? [] : sebarLatih(L.c); siagakan();
+  $("skor").textContent = ""; $("ronde").textContent = "Latihan "+latih+" dari 3";
+  latihTeks = awalan+L.t; $("pesan").classList.add("latihan"); pesan(latihTeks,999);
+}
+let latihAwal = {x:180,y:360};
+const sebarLatih = c => c.map(([u,v]) => tempatkan({u,v,fase:acak(0,6.28)}));
+function siagakan(){ for(const b of bayangan){ const [x,y] = posisiHalus(b,detak); b.aktif = !b.jinak && Math.hypot(x-aku.x,y-aku.y) > 48; b.jedaNyaris = 0; } }
+function ulangiLatih(){ // tersentuh: kembali ke awal langkah, bukan kalah
+  pecah(aku.x,aku.y,"255,138,115",16,140); nada(220,.4,.14,"triangle",0,110); getar(40);
+  aku.x = latihAwal.x; aku.y = latihAwal.y; siapkanLatih("Tersentuh, coba lagi. ");
+}
+function majuLatih(){
+  const b = {jejak:rekam, ronde:latih, aktif:true, jedaNyaris:0}; bayangan.push(b); arsip.push(b);
+  [0,2,4].forEach((k,i) => nada(TANGGA[k+1],.5,.1,"triangle",.09*i)); pecah(aku.x,aku.y,"255,212,94",18,140);
+  if(latih === 3) return akhiriLatihan(true);
+  latih++; siapkanLatih("");
+}
+function keluarLatihan(){ latih = 0; $("pesan").classList.remove("latihan"); latihTunggu = false; $("lewati").hidden = true; }
+function akhiriLatihan(tuntas){
+  const menu = latihKeMenu; keluarLatihan(); sudahLatih = true; simpan("latihan","1"); if(tuntas) kenalLambat = true;
+  if(menu) return keMenu();
+  mulaiBaru(); if(tuntas && !modeTantang && !arena) pesan("Latihan selesai. Selamat bermain!",2.6);
 }
 
 /* ===== Suara, dibuat langsung oleh kode ===== */
@@ -467,6 +579,7 @@ function sebarCahaya(){
   lampu = {cahaya:cahaya.map(padat), pelepas:pelepas && padat(pelepas)};
 }
 function mulaiBaru(){
+  keluarLatihan(); st = {lambat:0,nyaris:0,lepas:0}; misiBaru = []; ekorBaru = "";
   bayangan = []; arsip = []; nyaris = 0; rantai = 0; sejak = 9; terlewati = false; butir = []; tulisan = []; ronde = 1; skor = 0; penangkap = null; guncang = 0;
   tampil(null); if(document.activeElement) document.activeElement.blur();
   if(modeHarian) tglHarian = tanggal();
@@ -504,8 +617,9 @@ function pecah(x,y,w,n,kuat){
 
 function pakaiLambat(){
   if(keadaan !== "main" || nyaris < ATUR.nyarisUntukLambat || lambat > 0) return;
-  nyaris = 0; lambat = ATUR.lamaLambat; nada(880,.8,.12,"sine",0,220); getar(30);
+  nyaris = 0; st.lambat++; lambat = ATUR.lamaLambat; nada(880,.8,.12,"sine",0,220); getar(30);
   tulis(aku.x,aku.y-26,"Waktu Lambat","170,220,255");
+  if(latihTunggu){ latihTunggu = false; lambat = 4.5; siagakan(); cahaya = sebarLatih(LATIHAN[3].c); latihTeks = LATIHAN[3].t2; pesan(latihTeks,999); }
 }
 function musik(){ // setiap bayangan menambah satu nada ke dalam lagu
   const k = Math.floor(detak/12)%16;
@@ -538,11 +652,14 @@ function langkahMain(){
   for(const b of bayangan){
     const [x,y] = posisiHalus(b,detak), j = Math.hypot(x-aku.x,y-aku.y);
     if(!b.aktif){ if(j > 48 && !b.jinak) b.aktif = true; continue; }
+    if(latihTunggu) continue;
+    if(j < ATUR.jarakKena && latih) return ulangiLatih();
     if(j < ATUR.jarakKena){ penangkap = {b,x,y}; return kalah(); }
     if(b.jedaNyaris > 0) b.jedaNyaris -= DT;
     else if(j < ATUR.jarakNyaris){
-      b.jedaNyaris = 1.2; skor += 5; $("skor").textContent = skor;
-      tulis(aku.x,aku.y-20,"Nyaris! +5","255,190,170"); nada(1318,.12,.05,"sine"); getar(12);
+      b.jedaNyaris = 1.2; tulis(aku.x,aku.y-20,latih ? "Nyaris!" : "Nyaris! +5","255,190,170"); nada(1318,.12,.05,"sine"); getar(12);
+      if(latih) continue;
+      skor += 5; st.nyaris++; $("skor").textContent = skor;
       if(lambat <= 0 && nyaris < ATUR.nyarisUntukLambat && ++nyaris === ATUR.nyarisUntukLambat){
         nada(1046.5,.4,.09,"sine",.1);
         if(!kenalLambat){ kenalLambat = true; pesan("Waktu Lambat siap! Ketuk sekali untuk memakainya", 3.6); }
@@ -554,10 +671,10 @@ function langkahMain(){
     if(Math.hypot(c.x-aku.x,c.y-aku.y) < 21){
       cahaya.splice(i,1); if(arena === 2) sibak.push({x:c.x,y:c.y,u:0});
       rantai = sejak < ATUR.jendelaRantai ? Math.min(ATUR.rantaiMaks,rantai+1) : 1; sejak = 0;
-      const n = 10*ronde*rantai; skor += n; $("skor").textContent = skor;
+      const n = 10*ronde*rantai; if(!latih){ skor += n; $("skor").textContent = skor; }
       energi = Math.min(ATUR.energi, energi+ATUR.isiEnergi);
       nada(TANGGA[(diambil + ronde-1)%4 + diambil%4]); getar(15); diambil++;
-      pecah(c.x,c.y,"255,212,94",12,110); tulis(c.x,c.y-16,"+"+n+(rantai > 1 ? "  Rantai ×"+rantai : ""),"255,226,150");
+      pecah(c.x,c.y,"255,212,94",12,110); tulis(c.x,c.y-16,latih ? "Bagus!" : "+"+n+(rantai > 1 ? "  Rantai ×"+rantai : ""),"255,226,150");
     }
   }
   if(modeTantang && !terlewati && skor > tantangan.skor){
@@ -567,11 +684,12 @@ function langkahMain(){
     pelepas.t += DT;
     if(pelepas.t > ATUR.lamaPelepas) pelepas = null;
     else if(pelepas.t > 0 && Math.hypot(pelepas.x-aku.x,pelepas.y-aku.y) < 23){
-      const b = bayangan.shift(), [x,y] = posisiHalus(b,detak); pelepas = null;
+      const b = bayangan.shift(), [x,y] = posisiHalus(b,detak); pelepas = null; st.lepas++;
       pecah(x,y,"130,205,255",26,150); tulis(x,y-14,"Ronde "+b.ronde+" dilepas","170,220,255");
       [659.25,880,1318].forEach((f,i)=>nada(f,.6,.09,"sine",.08*i)); getar(40);
     }
   }
+  if(latih){ if(!cahaya.length && !latihTunggu) majuLatih(); return; }
   if(!cahaya.length){
     bayangan = bayangan.filter(b => !b.teman);
     const baru = {jejak:rekam, ronde, aktif:true, jedaNyaris:0, lampu}; bayangan.push(baru); arsip.push(baru);
@@ -606,13 +724,35 @@ function selesai(){
   $("aLabel").textContent = modeHarian ? "Terbaik hari ini" : modeTantang ? "Skor "+tantangan.nama : "Rekor "+ARENA[arena].n;
   $("tantang").textContent = modeTantang ? "Balas tantangan" : "Tantang teman";
   $("gambarJejak").textContent = "Gambar jejak"; $("kirimTautan").textContent = "Kirim tautan";
+  hapusKabar(); $("misiAkhir").hidden = !misiBaru.length;
+  $("misiAkhir").textContent = (misiBaru.length > 2 ? misiBaru.length+" misi selesai." : "Misi selesai: "+misiBaru.join(", ")+".") + (ekorBaru ? " Ekor "+ekorBaru+" terbuka!" : "");
   $("hud").hidden = true; tampil("akhir");
 }
 let harianMemori = {t:0,s:0};
 function harianTerbaik(t){ return Math.max(harianMemori.t === t ? harianMemori.s : 0, +(ambil("harian-"+t)||0) || 0); }
-function keMenu(){ if(location.hash) history.replaceState(null,"",location.pathname+location.search); keadaan = "menu"; $("hud").hidden = true; $("pesan").classList.remove("ada"); gantiArena(arenaPilih); buatLatar(); isiMenu(); tampil("menu"); }
+function keMenu(){ if(location.hash) history.replaceState(null,"",location.pathname+location.search); keadaan = "menu"; keluarLatihan(); hapusKabar(); $("hud").hidden = true; $("pesan").classList.remove("ada"); gantiArena(arenaPilih); buatLatar(); isiMenu(); tampil("menu"); }
 function serangga2(c,x,y){ c.drawImage(pijar("214,255,120"),x-46,y-46,92,92); c.fillStyle = "#f0ffb8"; c.beginPath(); c.arc(x,y,7,0,6.29); c.fill(); }
+function isiMisi(){
+  const n = misi.size, lanjut = EKOR.find(e => e.m > n);
+  $("mJudul").textContent = "Misi "+n+" dari "+MISI.length;
+  $("mKet").textContent = lanjut ? (lanjut.m-n)+" misi lagi untuk membuka ekor "+lanjut.n+"." : "Semua misi selesai. Semua ekor sudah terbuka!";
+  $("ekor").replaceChildren(...EKOR.map((e,i) => {
+    const b = document.createElement("button"), k = document.createElement("canvas"), c = k.getContext("2d"), buka = e.m <= n;
+    k.width = 200; k.height = 132; k.setAttribute("aria-hidden","true"); c.scale(2,2); c.fillStyle = ARENA[0].langit[1]; c.fillRect(0,0,100,66);
+    const Q = q => [84-(60-q)*1.5, 25+13*Math.sin((60-q)*.1)]; gambarEkor(c,60,Q,1.15,i);
+    c.drawImage(pijar(kulit().p),84-20,25-20,40,40); c.fillStyle = `rgb(${kulit().b})`; c.beginPath(); c.arc(84,25,4.5,0,6.29); c.fill();
+    b.append(k,buka ? e.n : e.m+" misi"); b.disabled = !buka; b.setAttribute("aria-pressed",i === ekorPilih);
+    if(!buka) b.setAttribute("aria-label",e.n+", terbuka setelah "+e.m+" misi");
+    b.onclick = () => { ekorPilih = i; simpan("ekor",i); isiMisi(); $("ekor").children[i].focus(); };
+    return b;
+  }));
+  $("daftarMisi").replaceChildren(...MISI.map(m => {
+    const l = document.createElement("li"), q = misi.has(m.id); l.textContent = m.t; if(q) l.className = "sudah";
+    l.setAttribute("aria-label",m.t+(q ? ", selesai" : ", belum selesai")); return l;
+  }));
+}
 function isiMenu(){
+  $("bukaMisi").textContent = "Misi "+misi.size+"/"+MISI.length;
   const h = harianTerbaik(tanggal());
   $("harian").textContent = "Tantangan hari ini: " + ARENA[arenaHarian()].n + (h ? ", " + h : "");
   $("ketArena").textContent = ARENA[arenaPilih].ket + (rekorArena[arenaPilih] ? " Rekormu " + rekorArena[arenaPilih] + "." : "");
@@ -738,7 +878,7 @@ function jejakTeman(rd){ // susun ulang gerakan penantang di layar ini
 }
 function periksaUndangan(){
   const m = location.hash.match(/^#t=(.+)$/); if(!m) return;
-  jari = null; keadaan = "menu"; $("hud").hidden = true; $("pesan").classList.remove("ada"); modeTantang = false;
+  jari = null; keadaan = "menu"; keluarLatihan(); hapusKabar(); $("hud").hidden = true; $("pesan").classList.remove("ada"); modeTantang = false;
   try{ tantangan = bacaTautan(m[1]); }catch(e){ tantangan = null; }
   gantiArena(tantangan ? tantangan.arena : arenaPilih); buatLatar();
   $("uJudul").textContent = tantangan ? tantangan.nama+" menantangmu" : "Tautan tidak lengkap";
@@ -774,15 +914,16 @@ function bagikan(){
     setTimeout(() => URL.revokeObjectURL(url), 20000); tb.textContent = "Gambar diunduh";
   },"image/png");
 }
-function tampil(id){ for(const k of ["menu","menuJeda","akhir","kirim","undangan"]) $(k).hidden = k !== id; }
+function tampil(id){ for(const k of ["menu","menuJeda","akhir","kirim","undangan","misi"]) $(k).hidden = k !== id; }
 function jeda(){
   if(keadaan !== "main" && keadaan !== "siap") return;
   sebelumJeda = keadaan; keadaan = "jeda"; jari = null; $("pesan").classList.remove("ada"); sisaPesan = 0; tampil("menuJeda");
 }
 function lanjut(){
   tampil(null); jari = null;
-  if(sebelumJeda === "main"){ keadaan = "hitung"; hitung = .8; pesan("Siap…",.8); }
+  if(sebelumJeda === "main"){ keadaan = "hitung"; hitung = .8; if(!latih) pesan("Siap…",.8); }
   else keadaan = sebelumJeda;
+  if(latih) pesan(latihTeks,999);
 }
 
 /* ===== Menggambar ===== */
@@ -800,6 +941,29 @@ function serangga(x,y,arah,warna,alfa,besar){
   g.globalAlpha = alfa; g.beginPath(); g.ellipse(0,2.5,3.4,5.2,0,0,6.29); g.fill();
   g.fillStyle = "#0b2526"; g.beginPath(); g.arc(0,-3.6,2.6,0,6.29); g.fill();
   g.restore(); g.globalAlpha = 1;
+}
+function gambarEkor(b, n, Q, z, jenis){ // Q(k) = letak pada langkah k, n = langkah sekarang
+  if(!jenis) return;
+  const w = kulit().p; b.save(); b.lineCap = b.lineJoin = "round";
+  if(jenis === 1){ // Pita
+    for(let i=0;i<30;i+=3){ const p = Q(n-i), q = Q(n-i-3); if(!p || !q) break;
+      b.strokeStyle = `rgba(${w},${.55*(1-i/30)})`; b.lineWidth = 9*z*(1-i/32); b.beginPath(); b.moveTo(...p); b.lineTo(...q); b.stroke(); }
+  } else if(jenis === 2){ // Percik
+    for(let k=Math.floor(n/3)*3;k>n-54;k-=3){ const p = Q(k); if(!p) break;
+      const u = (n-k)/54, x = p[0]+Math.sin(k*1.7)*13*u*z, y = p[1]+(Math.cos(k*2.3)*11+9)*u*z, l = (k%2 ? 4.2 : 3)*z*(1-u);
+      b.strokeStyle = k%2 ? `rgba(255,255,240,${1-u})` : `rgba(${w},${1-u})`; b.lineWidth = 1.5*z;
+      b.beginPath(); b.moveTo(x-l,y); b.lineTo(x+l,y); b.moveTo(x,y-l); b.lineTo(x,y+l); b.stroke(); }
+  } else for(const s of [-1,1]) for(const [jauh,lebar,warna] of [[13,3.4,"255,214,130"],[7,2.6,"255,244,214"]]){ // Cenderawasih: bulu panjang yang mekar
+    let lalu = null;
+    for(let i=0;i<=44;i+=4){
+      const p = Q(n-i), q = Q(n-i-4); if(!p || !q) break;
+      const dx = p[0]-q[0], dy = p[1]-q[1], d = Math.hypot(dx,dy)||1, u = i/44, m = s*jauh*z*Math.sin(u*2.5)*(1+.12*Math.sin(n*.12+i*.2));
+      const t = [p[0]-dy/d*m, p[1]+dx/d*m+u*u*15*z];
+      if(lalu){ b.strokeStyle = `rgba(${warna},${.8*(1-u*.85)})`; b.lineWidth = lebar*z*(1-u*.7); b.beginPath(); b.moveTo(...lalu); b.lineTo(...t); b.stroke(); }
+      lalu = t;
+    }
+  }
+  b.restore();
 }
 function garisJejak(b, alfa, lebar){
   const j = b.jejak; g.strokeStyle = `rgba(${warnaBayangan(b)},${alfa})`; g.lineWidth = lebar;
@@ -867,13 +1031,15 @@ function gambar(alfa){
   if(keadaan !== "jatuh"){
     const x = aku.px+(aku.x-aku.px)*(jalan?alfa:1), y = aku.py+(aku.y-aku.py)*(jalan?alfa:1);
     const e = jepit(energi/ATUR.energi,0,1), lemah = energi < 3;
+    const sini = langkah-1+(jalan ? alfa : 1);
+    gambarEkor(g,Math.max(0,sini),k => k < 0 ? null : k > sini-.5 ? [x,y] : [rekam[2*Math.round(k)],rekam[2*Math.round(k)+1]],1,ekorPilih);
     gambarPijar(x,y,26+44*e,kulit().p,lemah ? .55+.35*Math.sin(waktu*14) : .85);
     serangga(x,y,aku.arah,kulit().b,1,1.25);
     g.lineWidth = 2.4; g.lineCap = "round"; g.strokeStyle = "rgba(243,236,210,.16)";
     g.beginPath(); g.arc(x,y,19,0,6.29); g.stroke();
     g.strokeStyle = lemah ? "#ff8a73" : `rgb(${kulit().b})`;
     g.beginPath(); g.arc(x,y,19,-1.571,-1.571+6.283*e); g.stroke();
-    if(lambat > 0){ g.strokeStyle = "#aadcff"; g.beginPath(); g.arc(x,y,25,-1.571,-1.571+6.283*lambat/ATUR.lamaLambat); g.stroke(); }
+    if(lambat > 0){ g.strokeStyle = "#aadcff"; g.beginPath(); g.arc(x,y,25,-1.571,-1.571+6.283*Math.min(1,lambat/ATUR.lamaLambat)); g.stroke(); }
     else { // tiga titik pengisi Waktu Lambat
       const penuh = nyaris >= ATUR.nyarisUntukLambat;
       for(let i=0;i<nyaris;i++){ const a = 1.571+(i-(ATUR.nyarisUntukLambat-1)/2)*-.42;
@@ -897,7 +1063,7 @@ function gambarMenu(){
   for(let i=4;i>=0;i--){
     const t = waktu-i*.62, [x,y] = f(t), [x2,y2] = f(t+.03), ar = Math.atan2(y2-y,x2-x);
     if(i){ gambarPijar(x,y,28*z,w[i-1],.7); serangga(x,y,ar,w[i-1],1,1.2*z); }
-    else { gambarPijar(x,y,66*z,kulit().p,.85); serangga(x,y,ar,kulit().b,1,1.5*z); }
+    else { gambarEkor(g,waktu*60,k => f(k/60),z*1.15,ekorPilih); gambarPijar(x,y,66*z,kulit().p,.85); serangga(x,y,ar,kulit().b,1,1.5*z); }
   }
 }
 
@@ -913,7 +1079,8 @@ function perbarui(d){
     butir = butir.filter(p=>p.u<p.l); tulisan = tulisan.filter(t=>t.u<.8);
   }
   if(keadaan === "main") langkahMain();
-  else if(keadaan === "siap" || keadaan === "hitung"){ if((hitung -= d) <= 0){ keadaan = "main"; tuju.x = aku.x; tuju.y = aku.y; } }
+  if(keadaan === "main" || keadaan === "siap") cekMisi();
+  if(keadaan === "siap" || keadaan === "hitung"){ if((hitung -= d) <= 0){ keadaan = "main"; tuju.x = aku.x; tuju.y = aku.y; } }
   else if(keadaan === "jatuh"){ if((hitung -= d) <= 0) selesai(); }
 }
 function putar(t){
@@ -959,7 +1126,14 @@ function layarPenuh(){
   if(!matchMedia("(pointer: coarse)").matches || document.fullscreenElement) return;
   try{ const p = document.documentElement.requestFullscreen({navigationUI:"hide"}); if(p) p.catch(()=>{}); }catch(e){}
 }
-function tekanMulai(){ siapkanSuara(); layarPenuh(); mulaiBaru(); }
+function tekanMulai(){
+  siapkanSuara(); layarPenuh();
+  if(latih) mulaiLatihan(latihKeMenu); else if(!sudahLatih) mulaiLatihan(false); else mulaiBaru();
+}
+$("caraMain").onclick = () => { siapkanSuara(); layarPenuh(); modeHarian = modeTantang = false; mulaiLatihan(true); };
+$("lewati").onclick = () => akhiriLatihan(false);
+$("bukaMisi").onclick = () => { isiMisi(); tampil("misi"); $("misi").scrollTop = 0; };
+$("tutupMisi").onclick = () => { isiMenu(); tampil("menu"); };
 $("lagi").onclick = $("ulang").onclick = tekanMulai;
 $("mulai").onclick = () => { modeHarian = modeTantang = false; tekanMulai(); };
 $("harian").onclick = () => { modeHarian = true; modeTantang = false; tekanMulai(); };
@@ -974,8 +1148,8 @@ document.querySelectorAll("[data-oleh]").forEach(b => b.textContent = "Dikembang
 $("jeda").onclick = jeda;
 $("lanjut").onclick = () => { siapkanSuara(); layarPenuh(); lanjut(); };
 const tombolSuara = document.querySelectorAll("[data-suara]");
-function labelSuara(){ tombolSuara.forEach(b => b.textContent = suara ? "Suara: nyala" : "Suara: mati"); }
-tombolSuara.forEach(b => b.onclick = () => { suara = !suara; simpan("suara",suara?"1":"0"); labelSuara(); siapkanSuara(); nada(659); });
+function labelSuara(){ tombolSuara.forEach(b => b.textContent = suara ? "Suara: nyala" : "Suara: mati"); $("ikonSuara").setAttribute("aria-pressed",suara); }
+[...tombolSuara,$("ikonSuara")].forEach(b => b.onclick = () => { suara = !suara; simpan("suara",suara?"1":"0"); labelSuara(); siapkanSuara(); nada(659); });
 
 /* ===== Pemasangan dan mode offline ===== */
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
