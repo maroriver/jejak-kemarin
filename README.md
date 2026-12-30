@@ -21,19 +21,30 @@ Titik-titik di depan bayangan menunjukkan arah terbangnya.
 | Waktu Lambat | Ketuk sekali | Spasi |
 | Jeda | Tombol jeda | P atau Esc |
 
+## Arena
+
+| Arena | Ciri khas |
+|---|---|
+| **Padang Ilalang** | Arena terbuka, cocok untuk mulai |
+| **Savana Musamus** | Tiga musamus, gundukan rumah rayap khas Merauke, menghalangi jalan. Letaknya berubah setiap permainan. |
+| **Rawa Biru** | Kabut menutupi bayangan. Mengambil cahaya akan menyibaknya sebentar. |
+
+Dua arena terakhir terinspirasi dari alam Taman Nasional Wasur di Merauke, Papua Selatan. Setiap arena punya rekor sendiri.
+
 ## Fitur
 
-- **Tantang teman:** kirim tautan berisi jejakmu. Temanmu bermain dengan susunan cahaya yang sama dan harus menghindari bayanganmu.
+- **Tantang teman:** kirim tautan berisi jejakmu. Temanmu bermain di arena dan dengan susunan cahaya yang sama dan harus menghindari bayanganmu.
 - **Waktu Lambat:** tiga kali "Nyaris!" mengisi kemampuan untuk memperlambat semua bayangan.
 - **Cahaya biru:** muncul sebentar mulai ronde 4 dan melepaskan bayangan tertua.
 - **Rantai:** ambil cahaya berturut-turut dengan cepat untuk melipatgandakan poin hingga ×5.
-- **Tantangan hari ini:** susunan cahaya yang sama untuk semua pemain pada tanggal yang sama.
+- **Tantangan hari ini:** susunan cahaya yang sama untuk semua pemain pada tanggal yang sama, dengan arena yang berganti setiap hari.
 - **Gambar jejak:** bagikan semua jejakmu sebagai poster berisi skor.
 - **Warna kunang-kunang:** tiga warna tambahan terbuka di ronde 5, 8, dan 12.
 
 <p>
-  <img src="layar-1.jpg" width="240" alt="Permainan di ronde 7 dengan beberapa bayangan dan cahaya biru">
-  <img src="layar-2.jpg" width="240" alt="Menu utama Jejak Kemarin">
+  <img src="layar-1.jpg" width="230" alt="Arena Savana Musamus saat senja, dengan tiga musamus dan siluet walabi">
+  <img src="layar-3.jpg" width="230" alt="Arena Rawa Biru yang berkabut, dengan teratai dan burung undan">
+  <img src="layar-2.jpg" width="230" alt="Menu utama dengan pilihan arena">
 </p>
 
 ## Memasang di HP

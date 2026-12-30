@@ -36,7 +36,7 @@
       "sizes": "720x1480",
       "type": "image/jpeg",
       "form_factor": "narrow",
-      "label": "Ronde 7"
+      "label": "Savana Musamus"
     },
     {
       "src": "layar-2.jpg",
@@ -44,6 +44,13 @@
       "type": "image/jpeg",
       "form_factor": "narrow",
       "label": "Menu"
+    },
+    {
+      "src": "layar-3.jpg",
+      "sizes": "720x1480",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Rawa Biru"
     }
   ]
 }
