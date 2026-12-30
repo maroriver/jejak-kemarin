@@ -70,6 +70,10 @@
   .warna [disabled]{cursor:default}.warna [disabled] i{opacity:.28}
   .isi .oleh{margin-top:12px;text-align:center;font-size:14px}
   #menu .isi>p:first-of-type{font-size:16px}
+  label{display:block;margin-top:20px;font-size:15px;color:var(--redup)}
+  input{display:block;width:100%;height:54px;margin-top:6px;padding:0 16px;border-radius:14px;border:1.5px solid var(--redup);
+    background:rgba(8,30,31,.8);color:var(--kertas);font:inherit;font-size:18px;-webkit-user-select:text;user-select:text}
+  input:focus-visible{outline:3px solid var(--nyala);outline-offset:2px}
   @media (max-height:480px){.layar{padding-top:12px;padding-bottom:12px}.isi p{margin-top:8px;font-size:15px}
     .utama{margin-top:12px;min-height:48px}h1{font-size:30px}
     .warna{margin-top:6px}.warna button{min-height:48px}.garis{min-height:44px;margin-top:6px}.kedua{min-height:40px;margin-top:2px}.isi .oleh{margin-top:4px}
@@ -114,14 +118,31 @@
     <div><strong id="aRekor">0</strong><span id="aLabel">Rekor</span></div>
   </div>
   <button class="utama" id="lagi">Main lagi</button>
-  <button class="garis" id="gambarJejak">Bagikan gambar jejak</button>
-  <button class="kedua" data-menu>Ke menu</button>
+  <button class="garis" id="tantang">Tantang teman</button>
+  <div class="baris"><button class="kedua" id="gambarJejak">Gambar jejak</button><button class="kedua" data-menu>Ke menu</button></div>
   <p class="oleh" data-oleh></p>
+</div></div>
+
+<div class="layar" id="kirim" hidden><form class="isi" id="formKirim">
+  <h2>Tantang teman</h2>
+  <p>Temanmu akan bermain dengan susunan cahaya yang sama, ditemani <b>bayanganmu</b> di setiap ronde. Skor yang harus dikalahkan: <b id="kSkor"></b>.</p>
+  <label for="nama">Nama panggilanmu</label>
+  <input id="nama" maxlength="14" autocomplete="nickname" autocapitalize="words" enterkeyhint="send">
+  <button class="utama" id="kirimTautan">Kirim tautan</button>
+  <button class="kedua" type="button" id="batalKirim">Kembali</button>
+</form></div>
+
+<div class="layar" id="undangan" hidden><div class="isi">
+  <h2 id="uJudul"></h2>
+  <p id="uIsi"></p>
+  <button class="utama" id="terima">Terima tantangan</button>
+  <button class="kedua" data-menu>Ke menu</button>
 </div></div>
 
 <script>
 "use strict";
 const PENGEMBANG = "Jarot Budiasto";
+const ALAMAT = "https://maroriver.github.io/jejak-kemarin/"; // alamat game untuk tautan yang dibagikan
 /* ===== Pengaturan: ubah angka di sini untuk mengatur kesulitan ===== */
 const ATUR = {
   cahayaPerRonde: 5,
@@ -191,13 +212,14 @@ function ukur(){
   vw = innerWidth; vh = innerHeight; dpr = Math.min(devicePixelRatio||1, 2);
   kanvas.width = Math.round(vw*dpr); kanvas.height = Math.round(vh*dpr);
   // Ukuran dunia tetap setelah ada bayangan, supaya jejak lama selalu cocok.
-  if(!bayangan.length) TINGGI = jepit(LEBAR*vh/vw, 480, 820);
+  if(!arsip.length) TINGGI = jepit(LEBAR*vh/vw, 480, 820);
   skala = Math.min(vw/LEBAR, vh/TINGGI);
   ox = (vw - LEBAR*skala)/2; oy = (vh - TINGGI*skala)/2;
-  if(!bayangan.length){
+  if(!arsip.length){
     atas = Math.max(16, ($("hud").offsetHeight || 64)/skala + 4);
     for(const c of cahaya) tempatkan(c);
     batasi(aku); batasi(tuju);
+    for(const b of bayangan) if(b.teman) b.jejak = jejakTeman(b.ronde);
   }
   buatLatar();
 }
@@ -246,6 +268,7 @@ let rekam = [], bayangan = [], cahaya = [], butir = [], tulisan = [];
 let ronde = 1, skor = 0, energi = ATUR.energi, langkah = 0, hitung = 0, guncang = 0;
 let waktu = 0, penangkap = null, diambil = 0;
 let modeHarian = false, tglHarian = 0, dadu = Math.random, arsip = [], pelepas = null;
+let modeTantang = false, tantangan = null, lampu = null, terlewati = false;
 let detak = 0, nyaris = 0, lambat = 0, rantai = 0, sejak = 9, kenalLambat = false, kenalPelepas = false;
 
 function posisi(b, n){ // maju lalu mundur, terus berulang
@@ -260,6 +283,12 @@ function posisiHalus(b, n){
 function sebarCahaya(){
   // Tantangan harian: susunan cahaya sama di semua HP pada tanggal yang sama.
   dadu = modeHarian ? daduBerbiji(tglHarian*101+ronde*7919) : Math.random;
+  const t = modeTantang && tantangan.ronde[ronde-1];
+  if(t){ // susunan cahaya yang sama dengan milik penantang
+    const buka = ([a,b]) => tempatkan({u:a/255*304, v:b/255*520, fase:acak(0,6.28)});
+    cahaya = t.cahaya.map(buka); pelepas = t.pelepas ? Object.assign(buka(t.pelepas),{t:-1.2}) : null;
+    lampu = {cahaya:t.cahaya, pelepas:t.pelepas}; return;
+  }
   cahaya = []; let jarak = 95, coba = 0;
   while(cahaya.length < ATUR.cahayaPerRonde){
     const c = tempatkan({u:dadu()*304, v:dadu()*520, fase:dadu()*6.28});
@@ -267,9 +296,11 @@ function sebarCahaya(){
     if(++coba % 60 === 0) jarak *= .9;
   }
   pelepas = ronde >= 4 && ronde%3 === 1 ? Object.assign(tempatkan({u:dadu()*304, v:dadu()*520}), {t:-1.2}) : null;
+  const padat = c => [Math.round(c.u/304*255), Math.min(254,Math.round(c.v/520*255))];
+  lampu = {cahaya:cahaya.map(padat), pelepas:pelepas && padat(pelepas)};
 }
 function mulaiBaru(){
-  bayangan = []; arsip = []; nyaris = 0; rantai = 0; sejak = 9; butir = []; tulisan = []; ronde = 1; skor = 0; penangkap = null; guncang = 0;
+  bayangan = []; arsip = []; nyaris = 0; rantai = 0; sejak = 9; terlewati = false; butir = []; tulisan = []; ronde = 1; skor = 0; penangkap = null; guncang = 0;
   tampil(null); if(document.activeElement) document.activeElement.blur();
   if(modeHarian) tglHarian = tanggal();
   cahaya = []; $("hud").hidden = false; ukur();
@@ -280,11 +311,14 @@ function mulaiRonde(){
   keadaan = "siap"; hitung = ronde === 1 ? .5 : 1.15; langkah = 0; detak = 0; lambat = 0; energi = ATUR.energi; diambil = 0;
   tuju.x = aku.x; tuju.y = aku.y; aku.px = aku.x; aku.py = aku.y;
   rekam = [aku.x, aku.y]; sebarCahaya();
+  const jt = modeTantang && jejakTeman(ronde);
+  if(jt) bayangan.push({jejak:jt, ronde, teman:true, jinak:ronde === 1}); // ronde 1 untuk mengenali bayangan teman
   for(const b of bayangan){ // bayangan yang mulai terlalu dekat belum berbahaya sampai menjauh
-    b.aktif = Math.hypot(b.jejak[0]-aku.x, b.jejak[1]-aku.y) > 48; b.jedaNyaris = 0;
+    b.aktif = !b.jinak && Math.hypot(b.jejak[0]-aku.x, b.jejak[1]-aku.y) > 48; b.jedaNyaris = 0;
   }
-  $("skor").textContent = skor; $("ronde").textContent = (modeHarian ? "Harian, ronde " : "Ronde ") + ronde;
-  if(ronde === 1) pesan("Geser jari di mana saja untuk terbang", 3.2);
+  $("skor").textContent = skor; $("ronde").textContent = (modeHarian ? "Harian, ronde " : "Ronde ") + ronde + (modeTantang ? ", target " + tantangan.skor : "");
+  if(ronde === 1 && modeTantang) pesan("Itu bayangan "+tantangan.nama+". Mulai ronde 2, hindari!", 3.4);
+  else if(ronde === 1) pesan("Geser jari di mana saja untuk terbang", 3.2);
   else if(ronde === 2) pesan("Itu kamu, barusan. Hindari.", 3);
   else if(ronde === 3) pesan("Titik-titik menunjukkan arah terbangnya", 3);
   else if(pelepas && !kenalPelepas){ kenalPelepas = true; pesan("Cahaya biru melepaskan bayangan tertua", 3.4); }
@@ -332,7 +366,7 @@ function langkahMain(){
 
   for(const b of bayangan){
     const [x,y] = posisiHalus(b,detak), j = Math.hypot(x-aku.x,y-aku.y);
-    if(!b.aktif){ if(j > 48) b.aktif = true; continue; }
+    if(!b.aktif){ if(j > 48 && !b.jinak) b.aktif = true; continue; }
     if(j < ATUR.jarakKena){ penangkap = {b,x,y}; return kalah(); }
     if(b.jedaNyaris > 0) b.jedaNyaris -= DT;
     else if(j < ATUR.jarakNyaris){
@@ -355,6 +389,9 @@ function langkahMain(){
       pecah(c.x,c.y,"255,212,94",12,110); tulis(c.x,c.y-16,"+"+n+(rantai > 1 ? "  Rantai ×"+rantai : ""),"255,226,150");
     }
   }
+  if(modeTantang && !terlewati && skor > tantangan.skor){
+    terlewati = true; pesan("Skor "+tantangan.nama+" terlewati!",2.4); [523.25,659.25,783.99,1046.5].forEach((f,i)=>nada(f,.5,.1,"triangle",.1*i));
+  }
   if(pelepas){
     pelepas.t += DT;
     if(pelepas.t > ATUR.lamaPelepas) pelepas = null;
@@ -365,7 +402,8 @@ function langkahMain(){
     }
   }
   if(!cahaya.length){
-    const baru = {jejak:rekam, ronde, aktif:true, jedaNyaris:0}; bayangan.push(baru); arsip.push(baru);
+    bayangan = bayangan.filter(b => !b.teman);
+    const baru = {jejak:rekam, ronde, aktif:true, jedaNyaris:0, lampu}; bayangan.push(baru); arsip.push(baru);
     ronde++; [0,2,4].forEach((k,i)=>nada(TANGGA[k+1],.5,.1,"triangle",.09*i));
     pecah(aku.x,aku.y,"255,138,115",18,140);
     return mulaiRonde();
@@ -380,24 +418,28 @@ function kalah(){
 }
 function selesai(){
   keadaan = "akhir";
-  const kunci = modeHarian ? "harian-"+tglHarian : "rekor", lalu = modeHarian ? harianTerbaik(tglHarian) : rekor;
+  const kunci = modeHarian ? "harian-"+tglHarian : "rekor", lalu = modeHarian ? harianTerbaik(tglHarian) : modeTantang ? Infinity : rekor;
   const baru = skor > lalu, terbaik = Math.max(skor,lalu);
   if(baru){ if(modeHarian) harianMemori = {t:tglHarian,s:skor}; else rekor = skor; simpan(kunci,skor); }
   const terbuka = WARNA.filter(w => w.r > rondeMaks && w.r <= ronde).map(w => w.n);
   if(ronde > rondeMaks){ rondeMaks = ronde; simpan("ronde",ronde); }
-  $("sebab").textContent = penangkap ? "Tertangkap oleh dirimu dari ronde " + penangkap.b.ronde : "Cahayamu padam";
-  $("catatan").textContent = terbuka.length ? "Warna baru terbuka: " + terbuka.join(", ") + ". Pilih di menu."
+  $("sebab").textContent = penangkap && penangkap.b.teman ? "Tertangkap oleh bayangan " + tantangan.nama : penangkap ? "Tertangkap oleh dirimu dari ronde " + penangkap.b.ronde : "Cahayamu padam";
+  const warnaBaru = terbuka.length ? "Warna baru terbuka: " + terbuka.join(", ") + ". Pilih di menu." : "";
+  $("catatan").textContent = warnaBaru && !modeTantang ? warnaBaru
+    : modeTantang ? (skor > tantangan.skor ? "Kamu menang dari "+tantangan.nama+" dengan selisih "+(skor-tantangan.skor)+" poin!"
+      : skor === tantangan.skor ? "Seri dengan "+tantangan.nama+"!" : tantangan.nama+" masih unggul "+(tantangan.skor-skor)+" poin.") + (warnaBaru && " "+warnaBaru)
     : baru ? (modeHarian ? "Skor terbaikmu hari ini!" : "Rekor baru!")
     : penangkap ? "Garis-garis ini adalah semua jejak yang kamu tinggalkan."
     : "Ambil cahaya berikutnya sebelum lingkaran di sekelilingmu habis.";
-  $("aSkor").textContent = skor; $("aRonde").textContent = ronde; $("aRekor").textContent = terbaik;
-  $("aLabel").textContent = modeHarian ? "Terbaik hari ini" : "Rekor";
-  $("gambarJejak").textContent = "Bagikan gambar jejak";
+  $("aSkor").textContent = skor; $("aRonde").textContent = ronde; $("aRekor").textContent = modeTantang ? tantangan.skor : terbaik;
+  $("aLabel").textContent = modeHarian ? "Terbaik hari ini" : modeTantang ? "Skor "+tantangan.nama : "Rekor";
+  $("tantang").textContent = modeTantang ? "Balas tantangan" : "Tantang teman";
+  $("gambarJejak").textContent = "Gambar jejak"; $("kirimTautan").textContent = "Kirim tautan";
   $("hud").hidden = true; tampil("akhir");
 }
 let harianMemori = {t:0,s:0};
 function harianTerbaik(t){ return Math.max(harianMemori.t === t ? harianMemori.s : 0, +(ambil("harian-"+t)||0) || 0); }
-function keMenu(){ keadaan = "menu"; $("hud").hidden = true; $("pesan").classList.remove("ada"); isiMenu(); tampil("menu"); }
+function keMenu(){ if(location.hash) history.replaceState(null,"",location.pathname+location.search); keadaan = "menu"; $("hud").hidden = true; $("pesan").classList.remove("ada"); isiMenu(); tampil("menu"); }
 function isiMenu(){
   const h = harianTerbaik(tanggal());
   $("harian").textContent = "Tantangan hari ini" + (h ? ": " + h : "");
@@ -433,6 +475,107 @@ function buatGambar(){ // poster berisi semua jejak dari permainan terakhir
   b.fillText("Dikembangkan oleh "+PENGEMBANG,60,1290);
   return k;
 }
+/* ===== Tantang teman: jejak dipadatkan ke dalam tautan, tanpa server ===== */
+const alamat = () => location.protocol === "https:" ? location.origin+location.pathname : ALAMAT;
+const AB = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+function ke62(by){ // hanya huruf dan angka, supaya tautan tidak terpotong di aplikasi pesan
+  let s = "";
+  for(let i=0;i<by.length;i+=8){
+    let n = 0n, t = ""; for(let j=0;j<8;j++) n = n*256n+BigInt(by[i+j]||0);
+    for(let k=0;k<11;k++){ t = AB[Number(n%62n)]+t; n /= 62n; } s += t;
+  }
+  return s;
+}
+function dari62(s){
+  if(!/^[0-9A-Za-z]+$/.test(s) || s.length%11 || s.length > 6000) throw 0;
+  const by = [];
+  for(let i=0;i<s.length;i+=11){
+    let n = 0n; for(let k=0;k<11;k++) n = n*62n+BigInt(AB.indexOf(s[i+k]));
+    if(n >> 64n) throw 0;
+    for(let j=7;j>=0;j--) by.push(Number(n>>BigInt(j*8)&255n));
+  }
+  return by;
+}
+const periksa = by => by.reduce((a,b) => (a*31+b)%65521, 7);
+function padatkan(j){ // simpan hanya titik belok: [selang/2 langkah, x, y]
+  const n = Math.floor((j.length/2-1)/2), P = i => [j[4*i],j[4*i+1]];
+  let tol = 2.5, titik;
+  do{
+    titik = new Set([0,n]); const antre = [[0,n]];
+    while(antre.length){
+      const [a,b] = antre.pop(); if(b-a < 2) continue;
+      const p = P(a), q = P(b); let jauh = tol, di = -1;
+      for(let i=a+1;i<b;i++){ const f=(i-a)/(b-a), r=P(i), d=Math.hypot(p[0]+(q[0]-p[0])*f-r[0],p[1]+(q[1]-p[1])*f-r[1]); if(d > jauh){ jauh = d; di = i; } }
+      if(di < 0 && b-a > 255) di = a+255;
+      if(di > 0){ titik.add(di); antre.push([a,di],[di,b]); }
+    }
+    tol *= 1.4;
+  }while(titik.size > 140);
+  let lalu = 0; const o = [];
+  for(const i of [...titik].sort((a,b)=>a-b)){ const [x,y] = P(i);
+    o.push(i-lalu, Math.round(jepit(x/LEBAR,0,1)*255), Math.round(jepit((y-atas)/(TINGGI-18-atas),0,1)*255)); lalu = i; }
+  return [o.length/3, ...o];
+}
+let kiriman = [];
+function siapkanKiriman(){ // dipanggil saat panel dibuka, sebelum papan ketik mengubah ukuran layar
+  const semua = arsip.map(a => [a.jejak,a.lampu]); if(rekam.length > 120) semua.push([rekam,lampu]);
+  kiriman = []; let total = 0;
+  for(const [j,l] of semua){
+    const b = [...l.cahaya.flat(), ...(l.pelepas||[255,255]), ...padatkan(j)];
+    if((total += b.length) > 1300) break; kiriman.push(b); // tautan tetap di bawah 2.000 huruf
+  }
+}
+function buatTautan(nama){
+  const n = [...new TextEncoder().encode(nama)].slice(0,60), s = Math.min(skor,16777215);
+  const isi = [s>>16,s>>8&255,s&255, Math.min(255,ronde), n.length, ...n, kiriman.length, ...kiriman.flat()], c = periksa(isi);
+  return alamat()+"#t="+ke62([1, isi.length>>8, isi.length&255, c>>8, c&255, ...isi]);
+}
+function bacaTautan(kode){
+  const by = dari62(kode), p = by[1]*256+by[2], isi = by.slice(5,5+p);
+  if(by[0] !== 1 || isi.length !== p || periksa(isi) !== by[3]*256+by[4]) throw 0;
+  let i = 0; const a = n => { if(i+n > isi.length) throw 0; return isi.slice(i, i += n); };
+  const [s1,s2,s3,rd,ln] = a(5), nama = rapikan(new TextDecoder().decode(new Uint8Array(a(ln)))) || "Temanmu", ronde = [];
+  for(let k = a(1)[0]; k > 0; k--){
+    const c = a(12), pasang = [0,1,2,3,4].map(q => [c[2*q],c[2*q+1]]), t = [], n = a(1)[0];
+    if(n < 2) throw 0;
+    for(let q=0;q<n;q++) t.push(a(3));
+    ronde.push({cahaya:pasang, pelepas:c[11] === 255 ? null : [c[10],c[11]], titik:t});
+  }
+  return {nama, skor:s1*65536+s2*256+s3, capai:rd, ronde};
+}
+const rapikan = s => [...s.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g,"").trim()].slice(0,14).join("");
+function jejakTeman(rd){ // susun ulang gerakan penantang di layar ini
+  const t = tantangan.ronde[rd-1]; if(!t) return null;
+  const P = q => [jepit(q[1]/255*LEBAR,12,LEBAR-12), atas+q[2]/255*(TINGGI-18-atas)], j = [...P(t.titik[0])];
+  for(let k=1;k<t.titik.length;k++){
+    const a = P(t.titik[k-1]), b = P(t.titik[k]), n = t.titik[k][0]*2;
+    for(let i=1;i<=n;i++) j.push(a[0]+(b[0]-a[0])*i/n, a[1]+(b[1]-a[1])*i/n);
+  }
+  return j;
+}
+function periksaUndangan(){
+  const m = location.hash.match(/^#t=(.+)$/); if(!m) return;
+  jari = null; keadaan = "menu"; $("hud").hidden = true; $("pesan").classList.remove("ada"); modeTantang = false;
+  try{ tantangan = bacaTautan(m[1]); }catch(e){ tantangan = null; }
+  $("uJudul").textContent = tantangan ? tantangan.nama+" menantangmu" : "Tautan tidak lengkap";
+  $("uIsi").textContent = tantangan
+    ? "Kalahkan skor "+tantangan.skor+" (sampai ronde "+tantangan.capai+"). Geser jari untuk terbang, ambil lima cahaya, dan hindari semua bayangan, termasuk bayangan "+tantangan.nama+"."
+    : "Sebagian tautan tantangan ini hilang. Minta temanmu mengirimnya lagi.";
+  $("terima").hidden = !tantangan; tampil("undangan");
+}
+async function kirimTautan(e){
+  e.preventDefault();
+  const nama = rapikan($("nama").value) || "Temanmu"; if($("nama").value.trim()) simpan("nama",nama);
+  const teks = (nama === "Temanmu" ? "Aku" : nama)+" menantangmu di Jejak Kemarin! Kalahkan skor "+skor+": "+buatTautan(nama);
+  try{ if(navigator.share){ await navigator.share({text:teks}); return; } }catch(g){ if(g.name === "AbortError") return; }
+  try{ await navigator.clipboard.writeText(teks); }
+  catch(g){ // cara lama untuk file yang dibuka langsung
+    const k = document.createElement("textarea"); k.value = teks; k.style.cssText = "position:fixed;top:0;opacity:0;user-select:text;-webkit-user-select:text";
+    document.body.append(k); k.select(); const ok = document.execCommand("copy"); k.remove();
+    if(!ok){ $("kirimTautan").textContent = "Tautan gagal disalin"; return; }
+  }
+  $("kirimTautan").textContent = "Tautan disalin, tempel di WhatsApp";
+}
 function bagikan(){
   const tb = $("gambarJejak");
   buatGambar().toBlob(async blob => {
@@ -440,14 +583,14 @@ function bagikan(){
     try{
       const f = new File([blob],"jejak-kemarin.png",{type:"image/png"});
       if(navigator.canShare && navigator.canShare({files:[f]})){ 
-        await navigator.share({files:[f], text:"Skorku "+skor+" di Jejak Kemarin"+(modeHarian ? " (tantangan hari ini)" : "")+". Coba kalahkan: "+location.origin+location.pathname}); return; }
+        await navigator.share({files:[f], text:"Skorku "+skor+" di Jejak Kemarin"+(modeHarian ? " (tantangan hari ini)" : "")+". Coba kalahkan: "+alamat()}); return; }
     }catch(e){ if(e.name === "AbortError") return; }
     const a = document.createElement("a"), url = URL.createObjectURL(blob);
     a.href = url; a.download = "jejak-kemarin.png"; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 20000); tb.textContent = "Gambar diunduh";
   },"image/png");
 }
-function tampil(id){ for(const k of ["menu","menuJeda","akhir"]) $(k).hidden = k !== id; }
+function tampil(id){ for(const k of ["menu","menuJeda","akhir","kirim","undangan"]) $(k).hidden = k !== id; }
 function jeda(){
   if(keadaan !== "main" && keadaan !== "siap") return;
   sebelumJeda = keadaan; keadaan = "jeda"; jari = null; $("pesan").classList.remove("ada"); sisaPesan = 0; tampil("menuJeda");
@@ -459,7 +602,9 @@ function lanjut(){
 }
 
 /* ===== Menggambar ===== */
-function warnaBayangan(b){ // terbaru jingga, makin lama makin biru
+function warnaBayangan(b){
+  if(b.teman) return "255,95,200";
+  // terbaru jingga, makin lama makin biru
   const t = jepit((ronde-1-b.ronde)/6,0,1);
   return [255-120*t, 138+8*t, 115+140*t].map(Math.round).join(",");
 }
@@ -495,7 +640,9 @@ function gambarBayangan(b, n, depan){
   }
   g.globalAlpha = 1;
   if(Math.hypot(x2-x,y2-y) > .3) b.arah = Math.atan2(y2-y,x2-x);
-  gambarPijar(x,y,26,w,.7*al); serangga(x,y,b.arah ?? -1.57,w,al,1.05);
+  gambarPijar(x,y,26,w,.7*al); serangga(x,y,b.arah ?? -1.57,w,al,b.teman ? 1.25 : 1.05);
+  if(b.teman){ g.globalAlpha = al; g.textAlign = "center"; g.font = "700 12px Roboto,system-ui,sans-serif"; g.fillStyle = "#ffd0ef";
+    g.fillText(tantangan.nama, jepit(x,34,LEBAR-34), y < atas+30 ? y+26 : y-17); g.globalAlpha = 1; }
 }
 function gambar(alfa){
   g.setTransform(1,0,0,1,0,0); g.drawImage(latar,0,0);
@@ -514,7 +661,7 @@ function gambar(alfa){
     if(penangkap){ gambarPijar(penangkap.x,penangkap.y,40,"255,255,255",.6); }
     return;
   }
-  if(keadaan === "siap" && bayangan.length) garisJejak(bayangan[bayangan.length-1], .5*Math.min(1,hitung), 2);
+  if(keadaan === "siap" && arsip.length) garisJejak(arsip[arsip.length-1], .5*Math.min(1,hitung), 2);
 
   if(lambat > 0 && jalan){ g.fillStyle = `rgba(120,190,255,${.13*Math.min(1,lambat*2)})`; g.fillRect(-LEBAR*3,-TINGGI,LEBAR*7,TINGGI*3); }
   if(pelepas && pelepas.t > 0){
@@ -553,7 +700,7 @@ function gambar(alfa){
   for(const t of tulisan){ g.fillStyle = `rgba(${t.w},${1-t.u/.8})`; g.fillText(t.t,t.x,t.y-26*t.u); }
 }
 function gambarMenu(){
-  const ruang = ($("menu").firstElementChild.getBoundingClientRect().top-oy)/skala; // hanya terbang di atas judul
+  const ruang = ((document.querySelector(".layar:not([hidden])>.isi")||kanvas).getBoundingClientRect().top-oy)/skala; // hanya terbang di atas judul
   if(ruang < 110) return;
   const pusat = ruang*.5, ayun = Math.min(92, ruang*.5-34);
   const f = t => [180+118*Math.sin(t*.9), pusat+ayun*Math.sin(t*1.35+.6)];
@@ -607,7 +754,7 @@ for(const n of ["pointerup","pointercancel"]) addEventListener(n, e => {
   if(n === "pointerup" && e.timeStamp-jari.t < 230 && Math.hypot(e.clientX-jari.x0,e.clientY-jari.y0) < 12) pakaiLambat();
   jari = null;
 });
-addEventListener("contextmenu", e => e.preventDefault());
+addEventListener("contextmenu", e => { if(e.target.id !== "nama") e.preventDefault(); });
 addEventListener("keydown", e => {
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; tombol[k] = true;
   if(k.startsWith("Arrow")) e.preventDefault();
@@ -625,9 +772,14 @@ function layarPenuh(){
 }
 function tekanMulai(){ siapkanSuara(); layarPenuh(); mulaiBaru(); }
 $("lagi").onclick = $("ulang").onclick = tekanMulai;
-$("mulai").onclick = () => { modeHarian = false; tekanMulai(); };
-$("harian").onclick = () => { modeHarian = true; tekanMulai(); };
+$("mulai").onclick = () => { modeHarian = modeTantang = false; tekanMulai(); };
+$("harian").onclick = () => { modeHarian = true; modeTantang = false; tekanMulai(); };
 $("gambarJejak").onclick = bagikan;
+$("terima").onclick = () => { modeHarian = false; modeTantang = true; tekanMulai(); };
+$("tantang").onclick = () => { siapkanKiriman(); $("kSkor").textContent = skor; $("nama").value = $("nama").value || ambil("nama") || ""; tampil("kirim"); };
+$("batalKirim").onclick = () => tampil("akhir");
+$("formKirim").onsubmit = kirimTautan;
+addEventListener("hashchange", periksaUndangan);
 document.querySelectorAll("[data-menu]").forEach(b => b.onclick = keMenu);
 document.querySelectorAll("[data-oleh]").forEach(b => b.textContent = "Dikembangkan oleh " + PENGEMBANG);
 $("jeda").onclick = jeda;
@@ -650,7 +802,7 @@ $("pasang").onclick = () => {
 
 labelSuara();
 isiMenu();
-ukur(); requestAnimationFrame(t => { lalu = t; putar(t); });
+ukur(); periksaUndangan(); requestAnimationFrame(t => { lalu = t; putar(t); });
 </script>
 </body>
 </html>

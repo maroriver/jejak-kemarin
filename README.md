@@ -23,6 +23,7 @@ Titik-titik di depan bayangan menunjukkan arah terbangnya.
 
 ## Fitur
 
+- **Tantang teman:** kirim tautan berisi jejakmu. Temanmu bermain dengan susunan cahaya yang sama dan harus menghindari bayanganmu.
 - **Waktu Lambat:** tiga kali "Nyaris!" mengisi kemampuan untuk memperlambat semua bayangan.
 - **Cahaya biru:** muncul sebentar mulai ronde 4 dan melepaskan bayangan tertua.
 - **Rantai:** ambil cahaya berturut-turut dengan cepat untuk melipatgandakan poin hingga ×5.
@@ -42,11 +43,11 @@ Buka tautan game sekali saat ada internet. Setelah itu game bisa dimainkan offli
 - **Android:** ketuk **Pasang di HP** di menu game.
 - **iPhone:** di Safari, ketuk **Bagikan**, lalu **Tambah ke Layar Utama**.
 
-Skor dan warna yang terbuka hanya disimpan di perangkat pemain. Game ini tidak mengumpulkan data.
+Skor dan warna yang terbuka hanya disimpan di perangkat pemain. Game ini tidak mengumpulkan data. Tautan tantangan berisi nama panggilan, skor, dan jejak gerakan, dan hanya dikirim jika pemain membagikannya.
 
 ## Untuk pengembang
 
-Game dibuat dengan HTML, CSS, dan JavaScript tanpa pustaka tambahan dan tanpa proses build. Untuk mencobanya di komputer, jalankan perintah ini di folder repositori:
+Game dibuat dengan HTML, CSS, dan JavaScript tanpa pustaka tambahan dan tanpa proses build. Tantangan antarteman juga tidak memerlukan server, karena semua datanya ada di dalam tautan. Untuk mencobanya di komputer, jalankan perintah ini di folder repositori:
 
 ```
 python3 -m http.server 8000
@@ -61,7 +62,7 @@ Lalu buka `http://localhost:8000`.
 | `manifest.webmanifest` | Nama, ikon, dan warna saat dipasang |
 | `ikon-*.png`, `layar-*.jpg`, `pratinjau.jpg` | Ikon, tangkapan layar, dan gambar pratinjau tautan |
 
-**Menerbitkan:** buka **Settings > Pages**, pilih cabang `main` dan folder `/ (root)`, lalu simpan. Sesuaikan alamat pada baris `og:image` di `index.html` agar gambar pratinjau tautan muncul.
+**Menerbitkan:** buka **Settings > Pages**, pilih cabang `main` dan folder `/ (root)`, lalu simpan. Jika memakai akun atau nama repositori lain, sesuaikan alamat di `index.html` pada baris `og:image` dan `ALAMAT`.
 
 **Memperbarui:** unggah `index.html` yang baru. Pemain mendapat versi baru setelah membuka game dua kali saat ada internet.
 
